@@ -1850,6 +1850,8 @@
                 "Triggered"
                 "Price above 100.123"
                 "Price below 100.123"
+            A trailing stop condition, such as "Activation immediate, retracement 20, best 3100.0"
+            or "Activation immediate, retracement 2%, best 3100.0", has no fixed trigger price and is read as `null`.
             </summary>
         </member>
         <member name="M:HyperLiquid.Net.Converters.HyperLiquidTriggerConditionConverter.Read(System.Text.Json.Utf8JsonReader@,System.Type,System.Text.Json.JsonSerializerOptions)">

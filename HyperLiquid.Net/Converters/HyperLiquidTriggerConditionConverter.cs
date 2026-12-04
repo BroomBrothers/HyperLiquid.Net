@@ -13,6 +13,8 @@ namespace HyperLiquid.Net.Converters
     ///     "Triggered"
     ///     "Price above 100.123"
     ///     "Price below 100.123"
+    /// A trailing stop condition, such as "Activation immediate, retracement 20, best 3100.0"
+    /// or "Activation immediate, retracement 2%, best 3100.0", has no fixed trigger price and is read as `null`.
     /// </summary>
     public class HyperLiquidTriggerConditionConverter : JsonConverter<HyperLiquidTriggerCondition?>
     {
@@ -49,6 +51,9 @@ namespace HyperLiquid.Net.Converters
                         decimal.Parse(parts[2]));
             }
 
+            if (IsTrailingCondition(str))
+                return null;
+
             throw new InvalidOperationException(
                 "Cannot deserialize HyperLiquidTriggerCondition, contents: " + str);
 #else
@@ -57,6 +62,7 @@ namespace HyperLiquid.Net.Converters
                 null => null,
                 "N/A" => new HyperLiquidTriggerCondition(),
                 "Triggered" => new HyperLiquidTriggerCondition { Triggered = true },
+                _ when IsTrailingCondition(str) => null,
                 _ => str.Split(' ') switch
                 {
                     ["Price", "below", var belowPrice] => new HyperLiquidTriggerCondition(TriggerDirection.Below, decimal.Parse(belowPrice)),
@@ -66,6 +72,10 @@ namespace HyperLiquid.Net.Converters
             };
 #endif
         }
+
+        private static bool IsTrailingCondition(string str) =>
+            str.StartsWith("Activation ", StringComparison.Ordinal) &&
+            str.Contains(", retracement ") && str.Contains(", best ");
 
         /// <summary>
         /// Write HyperLiquidTriggerCondition
